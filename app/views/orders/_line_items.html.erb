@@ -1,0 +1,16 @@
+<ul class="order-items">
+  <% line_items.each do |item| %>
+    <li class="order-item">
+      <%= product_image(item.product, variant: :thumb) %>
+      <div class="order-item-info">
+        <p class="line-name"><%= link_to item.product.name, item.product %></p>
+        <p class="line-meta"><%= [ item_label(item), "Qty #{item.quantity}", "#{price(item.price)} each" ].compact.join(" · ") %></p>
+      </div>
+      <p class="line-total"><%= price(item.total_price) %></p>
+    </li>
+  <% end %>
+</ul>
+<div class="order-items-total">
+  <span>Total</span>
+  <strong class="total-cell"><%= price(line_items.to_a.sum(&:total_price)) %></strong>
+</div>

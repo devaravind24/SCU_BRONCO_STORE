@@ -1,0 +1,28 @@
+<% content_for :title, "Log in" %>
+
+<section class="auth-layout">
+  <div class="auth-visual" style="--auth-image: url('<%= image_path("campus.jpg") %>');">
+    <p class="eyebrow eyebrow-light">Bronco Store</p>
+    <h1 class="auth-title">Welcome back, Bronco.</h1>
+    <p>Log in to check out, follow your orders, write reviews and keep a wishlist.</p>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="card-title">Log in</h2>
+    <%= form_with url: login_path, method: :post, class: "form" do |form| %>
+      <div class="field">
+        <%= form.label :email %>
+        <%= form.email_field :email, value: params[:email], autocomplete: "email", required: true, class: "input" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password %>
+        <%= form.password_field :password, autocomplete: "current-password", required: true, class: "input" %>
+      </div>
+
+      <%= form.submit "Log in", class: "btn btn-primary btn-block btn-lg" %>
+    <% end %>
+
+    <p class="auth-switch">New here? <%= link_to "Create an account", signup_path %></p>
+  </div>
+</section>

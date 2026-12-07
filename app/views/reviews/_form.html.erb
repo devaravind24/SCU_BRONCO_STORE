@@ -1,0 +1,27 @@
+<%= form_with(model: [product, review], class: "form review-form") do |form| %>
+  <%= render "shared/errors", record: review %>
+
+  <fieldset class="rating-field">
+    <legend>Your rating</legend>
+    <div class="rating-options">
+      <% 5.downto(1) do |value| %>
+        <label class="rating-option">
+          <%= form.radio_button :rating, value %>
+          <span><%= value %> <span class="rating-option-stars"><%= "★" * value %></span></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <%= form.label :comment, "Your review" %>
+    <%= form.text_area :comment, rows: 4, placeholder: "Fit, quality, how you use it…", class: "input" %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit(review.persisted? ? "Update review" : "Post review", class: "btn btn-primary") %>
+    <% if review.persisted? %>
+      <%= link_to "Cancel", product_path(product, anchor: "reviews"), class: "btn btn-quiet" %>
+    <% end %>
+  </div>
+<% end %>

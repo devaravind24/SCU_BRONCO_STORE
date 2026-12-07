@@ -1,0 +1,8 @@
+<% content_for :title, "New product" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Admin", title: "New product", subtitle: "Add a product to the catalog.", crumbs: [["Shop all", products_path]] } do %>
+<% end %>
+
+<section class="card form-card">
+  <%= render "form", product: @product %>
+</section>

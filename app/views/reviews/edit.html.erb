@@ -1,0 +1,12 @@
+<% content_for :title, "Edit review" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Your review", title: "Edit review", subtitle: @product.name, crumbs: [["Shop all", products_path], [@product.name, product_path(@product)]] } do %>
+<% end %>
+
+<section class="card form-card review-edit">
+  <div class="review-edit-product">
+    <%= product_image(@product, variant: :thumb) %>
+    <p class="line-name"><%= link_to @product.name, @product %></p>
+  </div>
+  <%= render "form", product: @product, review: @review %>
+</section>

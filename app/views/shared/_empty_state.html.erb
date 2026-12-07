@@ -1,0 +1,6 @@
+<div class="empty-state">
+  <span class="empty-icon"><%= icon(local_assigns.fetch(:icon, :bag), size: 28) %></span>
+  <h3><%= title %></h3>
+  <p><%= message %></p>
+  <div class="empty-actions"><%= yield %></div>
+</div>

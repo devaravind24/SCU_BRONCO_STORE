@@ -1,0 +1,14 @@
+/.bundle
+/vendor/bundle
+/log/*
+/tmp/*
+/storage/*
+/public/assets
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+*.sqlite3
+*.sqlite3-*
+.DS_Store
+/config/master.key
+/Gemfile.lock

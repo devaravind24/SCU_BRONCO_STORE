@@ -1,0 +1,8 @@
+<% content_for :title, "New category" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Admin", title: "New category", subtitle: "Group products so shoppers can browse and filter them.", crumbs: [["Collections", categories_path]] } do %>
+<% end %>
+
+<section class="card form-card">
+  <%= render "form", category: @category %>
+</section>

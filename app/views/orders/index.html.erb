@@ -1,0 +1,45 @@
+<% content_for :title, (admin? ? "All orders" : "My orders") %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: (admin? ? "Admin" : "Account"), title: (admin? ? "All orders" : "Order history"), subtitle: (admin? ? "Every order placed in the store." : "Only you can see these orders.") } do %>
+  <%= link_to "Shop more", products_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="category-pills status-pills" aria-label="Filter orders by status">
+  <%= link_to "All", orders_path, class: [ "pill", ("is-active" if params[:status].blank?) ] %>
+  <% Order::STATUSES.each do |status| %>
+    <%= link_to status, orders_path(status: status), class: [ "pill", ("is-active" if params[:status] == status) ] %>
+  <% end %>
+</div>
+
+<% if @orders.any? %>
+  <div class="order-list">
+    <% @orders.each do |order| %>
+      <article id="<%= dom_id order %>" class="order-row">
+        <div class="order-thumbs" aria-hidden="true">
+          <% order.line_items.first(3).each do |item| %>
+            <%= product_image(item.product, variant: :mini) %>
+          <% end %>
+        </div>
+        <div class="order-main">
+          <p class="order-title"><%= order_number(order) %> <span class="order-date"><%= order.created_at.strftime("%b %-d, %Y") %></span></p>
+          <p class="line-meta">
+            <%= pluralize(order.total_items, "item") %> · <%= order.pay_type %>
+            <% if admin? %> · <strong><%= order.user.name %></strong><% end %>
+          </p>
+        </div>
+        <div class="order-status"><%= order_status_badge(order) %></div>
+        <p class="order-total"><%= price(order.total_price) %></p>
+        <div class="order-actions">
+          <%= link_to "View", order, class: "btn btn-outline btn-sm" %>
+          <% if admin? %>
+            <%= link_to "Edit", edit_order_path(order), class: "btn btn-quiet btn-sm" %>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <%= render layout: "shared/empty_state", locals: { title: "No orders found", message: "Orders appear here after checkout.", icon: :box } do %>
+    <%= link_to "Start shopping", products_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>

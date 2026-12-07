@@ -1,0 +1,16 @@
+<% content_for :title, "Checkout" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Checkout", title: "Place your order", subtitle: "This order will be saved to your account, #{current_user.name}.", crumbs: [["Bag", cart_path]] } do %>
+<% end %>
+
+<div class="checkout-layout">
+  <section class="card">
+    <h2 class="card-title">Contact and payment</h2>
+    <%= render "form", order: @order %>
+  </section>
+
+  <aside class="summary-card">
+    <h2>Your bag</h2>
+    <%= render "line_items", line_items: @cart.line_items.includes(:product) %>
+  </aside>
+</div>

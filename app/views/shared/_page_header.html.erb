@@ -1,0 +1,27 @@
+<% content_for :page_header do %>
+  <section class="page-header">
+    <div class="container page-header-inner">
+      <div class="page-header-copy">
+        <% if local_assigns[:crumbs].present? %>
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <%= link_to "Home", root_path %>
+            <% crumbs.each do |label, path| %>
+              <span aria-hidden="true">/</span>
+              <%= link_to label, path %>
+            <% end %>
+          </nav>
+        <% end %>
+        <% if local_assigns[:eyebrow].present? %>
+          <p class="eyebrow"><%= eyebrow %></p>
+        <% end %>
+        <%= content_tag local_assigns.fetch(:title_tag, :h1), title, class: "page-title" %>
+        <% if local_assigns[:subtitle].present? %>
+          <p class="page-subtitle"><%= subtitle %></p>
+        <% end %>
+      </div>
+      <div class="page-actions">
+        <%= yield %>
+      </div>
+    </div>
+  </section>
+<% end %>

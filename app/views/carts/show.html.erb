@@ -1,0 +1,60 @@
+<% content_for :title, "Shopping bag" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Shopping bag", title: "Your bag", subtitle: "#{pluralize(@cart.total_items, 'item')} · #{price(@cart.total_price)}" } do %>
+  <%= link_to "Continue shopping", products_path, class: "btn btn-outline" %>
+<% end %>
+
+<% if @line_items.any? %>
+  <div class="checkout-layout">
+    <section class="card bag-card">
+      <div class="card-head">
+        <h2>Items</h2>
+        <%= button_to "Empty bag", cart_path, method: :delete, class: "btn btn-quiet btn-sm", form: { onsubmit: "return confirm('Remove every item from your bag?')" } %>
+      </div>
+
+      <ul class="line-list">
+        <% @line_items.each do |item| %>
+          <li id="<%= dom_id item %>" class="line-row">
+            <%= link_to item.product, class: "line-thumb", tabindex: -1, aria: { hidden: true } do %>
+              <%= product_image(item.product, variant: :thumb) %>
+            <% end %>
+            <div class="line-info">
+              <p class="line-name"><%= link_to item.product.name, item.product %></p>
+              <p class="line-meta"><%= [ item.product.category.name, item_label(item), "#{price(item.price)} each" ].compact.join(" · ") %></p>
+              <div class="line-controls">
+                <%= form_with model: item, method: :patch, class: "qty-form" do |form| %>
+                  <%= form.label :quantity, "Quantity", class: "visually-hidden", for: "qty_#{item.id}" %>
+                  <%= form.number_field :quantity, min: 1, max: 99, id: "qty_#{item.id}", class: "input qty-input" %>
+                  <%= form.submit "Update", class: "btn btn-quiet btn-sm" %>
+                <% end %>
+                <%= button_to "Remove", line_item_path(item), method: :delete, class: "link-button" %>
+              </div>
+            </div>
+            <p class="line-total"><%= price(item.total_price) %></p>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <aside class="summary-card">
+      <h2>Order summary</h2>
+      <dl class="summary-list">
+        <div><dt>Subtotal</dt><dd><%= price(@cart.total_price) %></dd></div>
+        <div><dt>Pickup</dt><dd>Free</dd></div>
+        <div class="summary-total"><dt>Total</dt><dd><%= price(@cart.total_price) %></dd></div>
+      </dl>
+      <%= link_to "Checkout", new_order_path, class: "btn btn-primary btn-block btn-lg" %>
+      <% unless logged_in? %>
+        <p class="hint">You will log in before checkout. Your bag is kept.</p>
+      <% end %>
+      <ul class="perks perks-compact">
+        <li><%= icon(:pickup, size: 16) %> Free pickup at the campus store</li>
+        <li><%= icon(:shield, size: 16) %> Orders saved to your account</li>
+      </ul>
+    </aside>
+  </div>
+<% else %>
+  <%= render layout: "shared/empty_state", locals: { title: "Your bag is empty", message: "Open any product and press Add to Cart." } do %>
+    <%= link_to "Start shopping", products_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>

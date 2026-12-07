@@ -1,0 +1,10 @@
+<% if record.errors.any? %>
+  <div class="error-summary" role="alert">
+    <h2><%= pluralize(record.errors.count, "error") %> prohibited this <%= record.model_name.human.downcase %> from being saved</h2>
+    <ul>
+      <% record.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

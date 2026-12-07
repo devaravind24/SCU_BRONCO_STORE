@@ -1,0 +1,8 @@
+<% content_for :title, "Edit order #{order_number(@order)}" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Admin", title: "Edit order #{order_number(@order)}", subtitle: "Placed by #{@order.user.name}", crumbs: [["All orders", orders_path], [order_number(@order), order_path(@order)]] } do %>
+<% end %>
+
+<section class="card form-card">
+  <%= render "form", order: @order %>
+</section>

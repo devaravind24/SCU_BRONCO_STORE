@@ -1,0 +1,32 @@
+<article id="<%= dom_id product %>" class="product-card">
+  <div class="product-card-media">
+    <%= product_image(product) %>
+    <% if product.clearance? %>
+      <span class="product-badge badge-sale">Clearance</span>
+    <% elsif product.featured? %>
+      <span class="product-badge">Fan favorite</span>
+    <% end %>
+    <% if logged_in? %>
+      <% if (favorite_id = favorite_ids[product.id]) %>
+        <%= button_to favorite_path(favorite_id), method: :delete, class: "heart-button is-on", form_class: "heart-form", aria: { label: "Remove #{product.name} from wishlist" } do %>
+          <%= icon(:heart, size: 18) %>
+        <% end %>
+      <% else %>
+        <%= button_to favorites_path(product_id: product.id), class: "heart-button", form_class: "heart-form", aria: { label: "Save #{product.name} to wishlist" } do %>
+          <%= icon(:heart, size: 18) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="product-card-body">
+    <p class="product-card-category"><%= product.category.name %></p>
+    <h3 class="product-card-title"><%= link_to product.name, product, class: "stretched-link" %></h3>
+    <div class="product-card-rating"><%= rating_summary(product) %></div>
+    <div class="product-card-foot">
+      <span class="price-tag"><%= price(product.price) %></span>
+      <% if product.sized? %>
+        <span class="size-hint"><%= product.size_options.first %>–<%= product.size_options.last %></span>
+      <% end %>
+    </div>
+  </div>
+</article>

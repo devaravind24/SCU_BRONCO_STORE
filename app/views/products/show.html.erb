@@ -1,0 +1,165 @@
+<% content_for :title, @product.name %>
+
+<nav class="crumbs crumbs-inline" aria-label="Breadcrumb">
+  <%= link_to "Home", root_path %>
+  <span aria-hidden="true">/</span>
+  <%= link_to "Shop all", products_path %>
+  <span aria-hidden="true">/</span>
+  <%= link_to @product.category.name, products_path(category_id: @product.category_id) %>
+</nav>
+
+<section class="pdp">
+  <div class="pdp-gallery">
+    <%= product_image(@product, variant: :large) %>
+    <% if @product.clearance? %>
+      <span class="product-badge badge-sale">Clearance</span>
+    <% elsif @product.featured? %>
+      <span class="product-badge">Fan favorite</span>
+    <% end %>
+  </div>
+
+  <div class="pdp-info">
+    <p class="eyebrow"><%= link_to @product.category.name, products_path(category_id: @product.category_id) %></p>
+    <h1 class="pdp-title"><%= @product.name %></h1>
+    <a class="pdp-rating" href="#reviews"><%= rating_summary(@product) %></a>
+    <p class="pdp-price"><%= price(@product.price) %></p>
+
+    <%= form_with url: line_items_path, method: :post, class: "buy-form" do |form| %>
+      <%= form.hidden_field :product_id, value: @product.id %>
+
+      <% if @product.sized? %>
+        <fieldset class="size-picker">
+          <legend>Size <span class="muted">· choose one</span></legend>
+          <div class="size-options">
+            <% @product.size_options.each do |size| %>
+              <label class="size-option">
+                <%= form.radio_button :size, size, id: "size_#{size.parameterize}", required: true %>
+                <span><%= size %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <div class="buy-row">
+        <div class="qty-field">
+          <%= form.label :quantity, "Qty", for: "buy_quantity" %>
+          <%= form.number_field :quantity, value: 1, min: 1, max: 99, id: "buy_quantity", class: "input qty-input" %>
+        </div>
+        <button type="submit" id="add-to-cart" class="btn btn-primary btn-lg buy-button"><%= icon(:bag, size: 18) %> Add to Cart</button>
+      </div>
+    <% end %>
+
+    <div class="pdp-secondary">
+      <% if logged_in? %>
+        <% if (favorite_id = favorite_ids[@product.id]) %>
+          <%= button_to favorite_path(favorite_id), method: :delete, class: "btn btn-outline btn-block wish-toggle is-on" do %>
+            <%= icon(:heart, size: 18) %> Remove from wishlist
+          <% end %>
+        <% else %>
+          <%= button_to favorites_path(product_id: @product.id), class: "btn btn-outline btn-block wish-toggle" do %>
+            <%= icon(:heart, size: 18) %> Add to wishlist
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= link_to login_path, class: "btn btn-outline btn-block wish-toggle" do %>
+          <%= icon(:heart, size: 18) %> Log in to save to wishlist
+        <% end %>
+      <% end %>
+    </div>
+
+    <ul class="perks">
+      <li><%= icon(:pickup, size: 18) %> Free pickup at the campus store</li>
+      <li><%= icon(:shield, size: 18) %> Orders saved securely to your account</li>
+    </ul>
+
+    <div class="pdp-description">
+      <h2>Details</h2>
+      <%= simple_format(@product.description) %>
+      <% if @product.sized? %>
+        <p class="muted">Available sizes: <%= @product.size_options.join(", ") %></p>
+      <% end %>
+    </div>
+
+    <% if admin? %>
+      <div class="admin-inline">
+        <span class="admin-tag">Admin</span>
+        <%= link_to "Edit product", edit_product_path(@product), class: "btn btn-quiet btn-sm" %>
+        <%= button_to "Delete product", @product, method: :delete, class: "btn btn-danger btn-sm", form: { onsubmit: "return confirm('Delete this product?')" } %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section id="reviews" class="reviews-section">
+  <div class="reviews-summary">
+    <p class="eyebrow">Reviews</p>
+    <h2 class="section-title">What Broncos say</h2>
+    <% if @product.average_rating %>
+      <p class="big-rating"><%= @product.average_rating %><span>/5</span></p>
+      <%= stars(@product.average_rating, size: :lg) %>
+      <p class="muted"><%= pluralize(@product.rated_reviews.size, "review") %></p>
+    <% else %>
+      <p class="muted">No reviews yet.</p>
+    <% end %>
+
+    <% if @review %>
+      <div class="review-form-wrap">
+        <h3>Write a review</h3>
+        <%= render "reviews/form", product: @product, review: @review %>
+      </div>
+    <% elsif logged_in? %>
+      <p class="muted review-note">You have already reviewed this product. You can edit or delete it below.</p>
+    <% else %>
+      <p class="review-note"><%= link_to "Log in", login_path %> or <%= link_to "sign up", signup_path %> to write a review.</p>
+    <% end %>
+  </div>
+
+  <div class="reviews-list-wrap">
+    <% if @reviews.any? %>
+      <ul class="review-list">
+        <% @reviews.each do |review| %>
+          <li id="<%= dom_id review %>" class="review">
+            <div class="review-head">
+              <span class="avatar avatar-sm"><%= review.user.name.first.upcase %></span>
+              <div>
+                <p class="review-author"><%= review.user.name %><% if logged_in? && review.user_id == current_user.id %> <span class="badge badge-gold">You</span><% end %></p>
+                <p class="review-date"><%= review.created_at.strftime("%B %-d, %Y") %></p>
+              </div>
+              <%= stars(review.rating) %>
+            </div>
+            <p class="review-comment"><%= review.comment %></p>
+            <% if logged_in? && (review.user_id == current_user.id || admin?) %>
+              <div class="review-actions">
+                <% if review.user_id == current_user.id %>
+                  <%= link_to "Edit", edit_product_review_path(@product, review), class: "btn btn-quiet btn-sm" %>
+                <% end %>
+                <%= button_to "Delete", product_review_path(@product, review), method: :delete, class: "btn btn-danger btn-sm", form: { onsubmit: "return confirm('Delete this review?')" } %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="review-empty">
+        <%= icon(:star, size: 28) %>
+        <p>Be the first to share your thoughts on this product.</p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<% if @related.any? %>
+  <section class="home-section related">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">More from <%= @product.category.name %></p>
+        <h2 class="section-title">You may also like</h2>
+      </div>
+      <%= link_to products_path(category_id: @product.category_id), class: "text-link" do %>
+        View all <%= icon(:arrow, size: 16) %>
+      <% end %>
+    </div>
+    <%= render "shared/product_grid", products: @related %>
+  </section>
+<% end %>

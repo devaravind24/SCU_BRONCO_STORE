@@ -1,0 +1,151 @@
+<% content_for :title, "Home" %>
+<% content_for :full_bleed, true %>
+
+<section class="hero">
+  <%= image_tag "campus.jpg", alt: "", class: "hero-image" %>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-light">Santa Clara University</p>
+      <h1 class="hero-title">Wear the red.<br>Rep the Broncos.</h1>
+      <p class="hero-subtitle">Game day tees, heritage crewnecks, gifts and campus essentials, all in one place.</p>
+      <div class="hero-actions">
+        <%= link_to "Shop new arrivals", products_path(sort: "newest"), class: "btn btn-light btn-lg" %>
+        <%= link_to "Browse collections", categories_path, class: "btn btn-ghost btn-lg" %>
+      </div>
+      <ul class="hero-perks">
+        <li><%= icon(:pickup, size: 20) %><span><strong>Free campus pickup</strong> on every order</span></li>
+        <li><%= icon(:star, size: 20) %><span><strong>Reviews</strong> from fellow Broncos</span></li>
+        <li><%= icon(:heart, size: 20) %><span><strong>Save favorites</strong> to your wishlist</span></li>
+        <li><%= icon(:shield, size: 20) %><span><strong>Order history</strong> saved to your account</span></li>
+      </ul>
+    </div>
+    <% if @hero_products.any? %>
+      <div class="hero-stack" aria-hidden="true">
+        <% @hero_products.each_with_index do |product, index| %>
+          <%= link_to product, class: "hero-card hero-card-#{index + 1}", tabindex: -1 do %>
+            <%= product_image(product) %>
+            <span class="hero-card-caption">
+              <span class="hero-card-name"><%= product.name.sub(/\ASanta Clara (Broncos|University) /, "") %></span>
+              <span class="hero-card-price"><%= price(product.price) %></span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<div class="container">
+  <section class="home-section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Shop by collection</p>
+        <h2 class="section-title">Find your fit</h2>
+      </div>
+      <%= link_to categories_path, class: "text-link" do %>All collections <%= icon(:arrow, size: 16) %><% end %>
+    </div>
+
+    <div class="collection-rail">
+      <% @categories.each do |category| %>
+        <% cover = category.products.select(&:image_path_for_view).max_by { |product| product.featured? ? 1 : 0 } %>
+        <%= link_to products_path(category_id: category.id), class: "rail-tile" do %>
+          <span class="rail-media">
+            <% if cover %>
+              <%= image_tag cover.image_path_for_view, alt: "", loading: "lazy" %>
+            <% end %>
+          </span>
+          <span class="rail-name"><%= category.name %></span>
+          <span class="rail-count"><%= pluralize(category.products.size, "item") %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <% if @tiles.any? %>
+    <section class="home-section">
+      <div class="feature-tiles">
+        <% @tiles.each_with_index do |(category, product, title), index| %>
+          <%= link_to products_path(category_id: category.id), class: [ "feature-tile", "feature-tile-#{index + 1}", ("feature-tile-tall" if index.zero?) ] do %>
+            <span class="feature-tile-copy">
+              <span class="eyebrow"><%= category.name %></span>
+              <span class="feature-tile-title"><%= title %></span>
+              <span class="feature-tile-link">Shop <%= category.name.downcase %> <%= icon(:arrow, size: 16) %></span>
+            </span>
+            <% if product&.image_path_for_view %>
+              <%= image_tag product.image_path_for_view, alt: "", class: "feature-tile-image", loading: "lazy" %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @featured.any? %>
+    <section class="home-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Fan favorites</p>
+          <h2 class="section-title">The pieces Broncos love most</h2>
+        </div>
+        <%= link_to products_path, class: "text-link" do %>Shop all <%= icon(:arrow, size: 16) %><% end %>
+      </div>
+      <%= render "shared/product_grid", products: @featured %>
+    </section>
+  <% end %>
+</div>
+
+<% if @promo_category %>
+  <section class="promo">
+    <div class="promo-pattern" style="background-image: url('<%= image_path("pattern.jpg") %>');" aria-hidden="true"></div>
+    <div class="container promo-inner">
+      <div class="promo-copy">
+        <p class="eyebrow eyebrow-light"><%= @promo_category.name %></p>
+        <h2 class="promo-title">Ready for every quarter.</h2>
+        <p>Padfolios, journals, notebooks and pens with a touch of Bronco red. Built for lectures, interviews and late night study sessions.</p>
+        <%= link_to "Shop #{@promo_category.name.downcase}", products_path(category_id: @promo_category.id), class: "btn btn-light" %>
+      </div>
+      <div class="promo-products">
+        <% @promo_products.each do |product| %>
+          <%= link_to product, class: "promo-product" do %>
+            <%= product_image(product) %>
+            <span class="promo-product-name"><%= product.name.sub(/\ASanta Clara (Broncos|University) /, "") %></span>
+            <span class="promo-product-price"><%= price(product.price) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<div class="container">
+  <% if @top_rated.any? %>
+    <section class="home-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Top rated</p>
+          <h2 class="section-title">Loved by the community</h2>
+        </div>
+      </div>
+      <%= render "shared/product_grid", products: @top_rated %>
+    </section>
+  <% end %>
+
+  <% if @new_arrivals.any? %>
+    <section class="home-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Just landed</p>
+          <h2 class="section-title">New arrivals</h2>
+        </div>
+        <%= link_to products_path(sort: "newest"), class: "text-link" do %>See what's new <%= icon(:arrow, size: 16) %><% end %>
+      </div>
+      <%= render "shared/product_grid", products: @new_arrivals %>
+    </section>
+  <% end %>
+
+  <% if @product_count.zero? %>
+    <%= render layout: "shared/empty_state", locals: { title: "No products yet", message: "Products will appear here once an administrator adds them." } do %>
+    <% end %>
+  <% end %>
+</div>

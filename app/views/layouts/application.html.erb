@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= [content_for(:title), "Bronco Store"].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#8c1d2f">
+    <meta name="description" content="Bronco Store: apparel, gifts and campus essentials for the Santa Clara University community.">
+    <%= csrf_meta_tags %>
+    <%= favicon_link_tag "cap-red.png", type: "image/png" %>
+    <%= stylesheet_link_tag "application" %>
+  </head>
+
+  <body class="<%= controller_name %> <%= action_name %>">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="announce">
+      <div class="container announce-inner">
+        <span>Free pickup at the campus store on every order</span>
+        <span class="announce-sep" aria-hidden="true">·</span>
+        <span>Members save favorites and track every order</span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-main">
+        <%= link_to root_path, class: "brand", aria: { label: "Bronco Store home" } do %>
+          <%= image_tag "scu-logo-vertical.jpg", alt: "", class: "brand-mark" %>
+          <span class="brand-text">
+            <span class="brand-name">Bronco Store</span>
+            <span class="brand-tag">Santa Clara University</span>
+          </span>
+        <% end %>
+
+        <%= form_with url: products_path, method: :get, class: "header-search", role: "search" do |form| %>
+          <%= form.label :q, "Search products", class: "visually-hidden", for: "header-q" %>
+          <%= form.search_field :q, value: (params[:q] if controller_name == "products"), id: "header-q", placeholder: "Search hoodies, hats, notebooks…", class: "header-search-input" %>
+          <button type="submit" class="header-search-button" aria-label="Search"><%= icon(:search, size: 18) %></button>
+        <% end %>
+
+        <nav class="header-actions" aria-label="Account">
+          <% if logged_in? %>
+            <%= link_to favorites_path, class: "header-icon", aria: { label: "Wishlist" } do %>
+              <%= icon(:heart) %>
+              <% if favorite_ids.any? %><span class="header-count"><%= favorite_ids.size %></span><% end %>
+            <% end %>
+            <%= link_to account_path, class: "account-chip" do %>
+              <span class="avatar"><%= current_user.name.first.upcase %></span>
+              <span class="account-name"><%= current_user.name.split.first %></span>
+              <% if admin? %><span class="admin-tag">Admin</span><% end %>
+            <% end %>
+          <% else %>
+            <%= link_to login_path, class: "header-link" do %>
+              <%= icon(:user) %><span>Log in</span>
+            <% end %>
+          <% end %>
+          <%= link_to cart_path, class: [ "header-icon", "bag-link", ("is-active" if %w[carts line_items].include?(controller_name)) ], aria: { label: "Shopping bag" } do %>
+            <%= icon(:bag) %>
+            <span class="header-count bag-count cart-count"><%= (current_cart&.total_items).to_i %></span>
+          <% end %>
+        </nav>
+      </div>
+
+      <nav class="category-nav" aria-label="Shop">
+        <div class="container category-nav-inner">
+          <%= nav_link "Shop all", products_path, controller_name == "products" && action_name == "index" && params[:category_id].blank? %>
+          <% nav_categories.each do |category| %>
+            <%= nav_link category.name, products_path(category_id: category.id), params[:category_id].to_s == category.id.to_s || (controller_name == "categories" && params[:id].to_s == category.id.to_s), class: ("nav-link-sale" if category.name == "Clearance") %>
+          <% end %>
+          <span class="category-nav-spacer"></span>
+          <% if logged_in? %>
+            <%= nav_link(admin? ? "All orders" : "My orders", orders_path, controller_name == "orders") %>
+            <%= button_to logout_path, method: :delete, class: "nav-link nav-button", form_class: "nav-form" do %>
+              Log out
+            <% end %>
+          <% else %>
+            <%= nav_link "Sign up", signup_path, controller_name == "users" %>
+          <% end %>
+        </div>
+      </nav>
+
+      <% if admin? %>
+        <div class="admin-bar">
+          <div class="container admin-bar-inner">
+            <span class="admin-bar-label">Admin</span>
+            <%= link_to "New product", new_product_path %>
+            <%= link_to "New category", new_category_path %>
+            <%= link_to "Manage categories", categories_path %>
+            <%= link_to "All orders", orders_path %>
+          </div>
+        </div>
+      <% end %>
+    </header>
+
+    <%= yield :page_header %>
+
+    <main id="main" class="<%= content_for?(:full_bleed) ? "main main-flush" : "container main" %>">
+      <% if notice.present? || alert.present? %>
+        <div class="<%= content_for?(:full_bleed) ? "container flash-wrap" : "flash-wrap" %>">
+          <% if notice.present? %>
+            <div class="flash flash-notice" role="status"><%= notice %></div>
+          <% end %>
+          <% if alert.present? %>
+            <div class="flash flash-alert" role="alert"><%= alert %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <%= image_tag "scu-logo-vertical.jpg", alt: "Santa Clara University", class: "footer-logo" %>
+          <p>Apparel, gifts and campus essentials for Broncos everywhere.</p>
+        </div>
+        <div>
+          <h2 class="footer-heading">Shop</h2>
+          <ul class="footer-links">
+            <li><%= link_to "All products", products_path %></li>
+            <% nav_categories.first(5).each do |category| %>
+              <li><%= link_to category.name, products_path(category_id: category.id) %></li>
+            <% end %>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Account</h2>
+          <ul class="footer-links">
+            <% if logged_in? %>
+              <li><%= link_to "My account", account_path %></li>
+              <li><%= link_to "Order history", orders_path %></li>
+              <li><%= link_to "Wishlist", favorites_path %></li>
+              <li><%= link_to "My reviews", reviews_path %></li>
+            <% else %>
+              <li><%= link_to "Log in", login_path %></li>
+              <li><%= link_to "Create an account", signup_path %></li>
+            <% end %>
+            <li><%= link_to "Shopping bag", cart_path %></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Visit</h2>
+          <p class="footer-text">500 El Camino Real<br>Santa Clara, CA 95053</p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p>Concept redesign prototype. Not the official Santa Clara University campus store and no payments are processed.</p>
+      </div>
+    </footer>
+  </body>
+</html>

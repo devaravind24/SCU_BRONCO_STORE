@@ -1,0 +1,37 @@
+<%= form_with(model: order, class: "form") do |form| %>
+  <%= render "shared/errors", record: order %>
+
+  <div class="form-grid">
+    <div class="field">
+      <%= form.label :name, "Full name" %>
+      <%= form.text_field :name, autocomplete: "name", class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :email %>
+      <%= form.email_field :email, autocomplete: "email", class: "input" %>
+    </div>
+
+    <div class="field field-wide">
+      <%= form.label :address, "Address" %>
+      <%= form.text_area :address, rows: 3, placeholder: "500 El Camino Real, Santa Clara, CA 95053", class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :pay_type, "Payment method" %>
+      <%= form.select :pay_type, Order::PAY_TYPES, { prompt: "Select a payment method" }, class: "input" %>
+    </div>
+
+    <% if admin? && order.persisted? %>
+      <div class="field">
+        <%= form.label :status %>
+        <%= form.select :status, Order::STATUSES, {}, class: "input" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit(order.persisted? ? "Update order" : "Place order", class: "btn btn-primary btn-lg") %>
+    <%= link_to "Cancel", (order.persisted? ? order_path(order) : cart_path), class: "btn btn-quiet" %>
+  </div>
+<% end %>

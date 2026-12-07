@@ -1,0 +1,23 @@
+<% content_for :title, "Wishlist" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Wishlist", title: "Saved for later", subtitle: "#{pluralize(@favorites.size, 'saved product')}. Only you can see and change this list." } do %>
+  <%= link_to "Find more", products_path, class: "btn btn-outline" %>
+<% end %>
+
+<% if @favorites.any? %>
+  <div class="product-grid">
+    <% @favorites.each do |favorite| %>
+      <div class="wish-item" id="<%= dom_id favorite %>">
+        <%= render "shared/product_card", product: favorite.product %>
+        <div class="wish-actions">
+          <%= link_to "View and add to bag", favorite.product, class: "btn btn-primary btn-sm" %>
+          <%= button_to "Remove", favorite_path(favorite), method: :delete, class: "btn btn-quiet btn-sm" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <%= render layout: "shared/empty_state", locals: { title: "Your wishlist is empty", message: "Tap the heart on any product to save it here.", icon: :heart } do %>
+    <%= link_to "Browse products", products_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>

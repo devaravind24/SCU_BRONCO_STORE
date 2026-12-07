@@ -1,0 +1,8 @@
+<% content_for :title, "Edit #{@category.name_was}" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Admin", title: "Edit category", subtitle: @category.name_was, crumbs: [["Collections", categories_path], [@category.name_was, category_path(@category)]] } do %>
+<% end %>
+
+<section class="card form-card">
+  <%= render "form", category: @category %>
+</section>

@@ -1,0 +1,41 @@
+<% content_for :title, "Sign up" %>
+
+<section class="auth-layout">
+  <div class="auth-visual" style="--auth-image: url('<%= image_path("campus.jpg") %>');">
+    <p class="eyebrow eyebrow-light">Join the herd</p>
+    <h1 class="auth-title">Create your Bronco Store account.</h1>
+    <p>Check out faster, track every order, review products and save favorites for later.</p>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="card-title">Sign up</h2>
+    <%= form_with model: @user, url: users_path, class: "form" do |form| %>
+      <%= render "shared/errors", record: @user %>
+
+      <div class="field">
+        <%= form.label :name %>
+        <%= form.text_field :name, autocomplete: "name", class: "input" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :email %>
+        <%= form.email_field :email, autocomplete: "email", class: "input" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password %>
+        <%= form.password_field :password, autocomplete: "new-password", class: "input" %>
+        <p class="hint">At least 6 characters.</p>
+      </div>
+
+      <div class="field">
+        <%= form.label :password_confirmation %>
+        <%= form.password_field :password_confirmation, autocomplete: "new-password", class: "input" %>
+      </div>
+
+      <%= form.submit "Create account", class: "btn btn-primary btn-block btn-lg" %>
+    <% end %>
+
+    <p class="auth-switch">Already have an account? <%= link_to "Log in", login_path %></p>
+  </div>
+</section>

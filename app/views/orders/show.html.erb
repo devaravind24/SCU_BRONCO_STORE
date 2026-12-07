@@ -1,0 +1,33 @@
+<% content_for :title, "Order #{order_number(@order)}" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Order", title: "Order #{order_number(@order)}", subtitle: "Placed #{@order.created_at.strftime('%B %-d, %Y at %-l:%M %p')}", crumbs: [[(admin? ? "All orders" : "Order history"), orders_path]] } do %>
+  <% if admin? %>
+    <%= link_to "Edit order", edit_order_path(@order), class: "btn btn-outline" %>
+  <% end %>
+<% end %>
+
+<div class="checkout-layout">
+  <section class="card">
+    <div class="card-head">
+      <h2>Items</h2>
+      <%= order_status_badge(@order) %>
+    </div>
+    <%= render "line_items", line_items: @order.line_items %>
+  </section>
+
+  <aside class="summary-card">
+    <h2>Details</h2>
+    <dl class="summary-list">
+      <div><dt>Customer</dt><dd><%= @order.user.name %></dd></div>
+      <div><dt>Name</dt><dd><%= @order.name %></dd></div>
+      <div><dt>Email</dt><dd><%= @order.email %></dd></div>
+      <div><dt>Address</dt><dd><%= @order.address %></dd></div>
+      <div><dt>Payment</dt><dd><%= @order.pay_type %></dd></div>
+      <div class="summary-total"><dt>Total</dt><dd><%= price(@order.total_price) %></dd></div>
+    </dl>
+    <%= link_to "Back to orders", orders_path, class: "btn btn-outline btn-block" %>
+    <% if admin? %>
+      <%= button_to "Delete order", @order, method: :delete, class: "btn btn-danger btn-block", form: { onsubmit: "return confirm('Delete this order?')" } %>
+    <% end %>
+  </aside>
+</div>

@@ -1,0 +1,73 @@
+<% content_for :title, (@category ? @category.name : "Shop all") %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Bronco Store", title: (@category ? @category.name : "Shop all"), subtitle: (@category&.description.presence || "Bronco apparel, gifts and campus essentials for every season."), crumbs: (@category ? [["Shop all", products_path]] : nil) } do %>
+  <% if admin? %>
+    <%= link_to "New product", new_product_path(category_id: @category&.id), class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<div class="shop-layout">
+  <aside class="filters" aria-label="Filters">
+    <%= form_with url: products_path, method: :get, class: "filter-form" do |form| %>
+      <div class="filter-block">
+        <%= form.label :q, "Search", class: "filter-title" %>
+        <%= form.search_field :q, value: params[:q], placeholder: "Name or description", class: "input" %>
+      </div>
+
+      <div class="filter-block">
+        <%= form.label :category_id, "Collection", class: "filter-title" %>
+        <%= form.select :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]), { include_blank: "All collections" }, class: "input" %>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-title">Price</span>
+        <div class="price-range">
+          <%= form.label :min_price, "Minimum price", class: "visually-hidden" %>
+          <%= form.number_field :min_price, value: params[:min_price], min: 0, step: "0.01", placeholder: "$ Min", class: "input" %>
+          <span aria-hidden="true">–</span>
+          <%= form.label :max_price, "Maximum price", class: "visually-hidden" %>
+          <%= form.number_field :max_price, value: params[:max_price], min: 0, step: "0.01", placeholder: "$ Max", class: "input" %>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <%= form.label :sort, "Sort by", class: "filter-title" %>
+        <%= form.select :sort, options_for_select(Product::SORT_OPTIONS.invert, params[:sort]), {}, class: "input" %>
+      </div>
+
+      <div class="filter-actions">
+        <%= form.submit "Apply filters", name: nil, class: "btn btn-primary btn-block" %>
+        <% if @filtering %>
+          <%= link_to "Clear all", products_path, class: "btn btn-quiet btn-block" %>
+        <% end %>
+      </div>
+    <% end %>
+  </aside>
+
+  <section class="shop-results">
+    <div class="category-pills" aria-label="Collections">
+      <%= link_to "All", category_filter_path(nil), class: [ "pill", ("is-active" if params[:category_id].blank?) ] %>
+      <% @categories.each do |category| %>
+        <%= link_to category.name, category_filter_path(category.id), class: [ "pill", ("is-active" if params[:category_id].to_s == category.id.to_s) ] %>
+      <% end %>
+    </div>
+
+    <p class="search-meta">
+      <strong><%= pluralize(@products.size, "product") %></strong>
+      <% if params[:q].present? %>
+        for &ldquo;<%= params[:q] %>&rdquo;
+      <% end %>
+      <% if @filtering %>
+        · <%= link_to "Clear filters", products_path %>
+      <% end %>
+    </p>
+
+    <% if @products.any? %>
+      <%= render "shared/product_grid", products: @products, columns: 3 %>
+    <% else %>
+      <%= render layout: "shared/empty_state", locals: { title: "No products found", message: (@filtering ? "Nothing matches those filters. Try a different search or price range." : "There are no products yet."), icon: :search } do %>
+        <%= link_to "Clear filters", products_path, class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>

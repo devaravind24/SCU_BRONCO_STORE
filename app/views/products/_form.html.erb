@@ -1,0 +1,50 @@
+<%= form_with(model: product, class: "form") do |form| %>
+  <%= render "shared/errors", record: product %>
+
+  <div class="form-grid">
+    <div class="field field-wide">
+      <%= form.label :name %>
+      <%= form.text_field :name, placeholder: "e.g. Santa Clara Broncos Classic Hoodie", class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :category_id, "Collection" %>
+      <%= form.collection_select :category_id, Category.ordered, :id, :name, { prompt: "Select a collection" }, class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :price %>
+      <%= form.number_field :price, step: "0.01", min: 0, placeholder: "29.98", class: "input" %>
+      <p class="hint">At least $0.01.</p>
+    </div>
+
+    <div class="field field-wide">
+      <%= form.label :description %>
+      <%= form.text_area :description, rows: 5, placeholder: "Describe the product", class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :image, "Photo" %>
+      <%= form.select :image, Product.image_choices, { include_blank: "No photo" }, class: "input" %>
+      <p class="hint">Photos live in app/assets/images/products.</p>
+    </div>
+
+    <div class="field">
+      <%= form.label :sizes %>
+      <%= form.text_field :sizes, placeholder: "S, M, L, XL, XXL", class: "input" %>
+      <p class="hint">Optional. Leave blank for products without sizes.</p>
+    </div>
+
+    <div class="field field-wide">
+      <label class="check-field">
+        <%= form.check_box :featured %>
+        <span>Show as a fan favorite on the home page</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", (product.persisted? ? product_path(product) : products_path), class: "btn btn-quiet" %>
+  </div>
+<% end %>

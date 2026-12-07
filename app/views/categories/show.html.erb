@@ -1,0 +1,29 @@
+<% content_for :title, @category.name %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Collection", title: @category.name, subtitle: @category.description, crumbs: [["Collections", categories_path]] } do %>
+  <%= link_to "Filter in shop", products_path(category_id: @category.id), class: "btn btn-outline" %>
+<% end %>
+
+<% if admin? %>
+  <section class="admin-card">
+    <div>
+      <span class="admin-tag">Admin</span>
+      <p class="muted">A category can only be deleted when it has no products.</p>
+    </div>
+    <div class="admin-actions">
+      <%= link_to "Add product here", new_product_path(category_id: @category.id), class: "btn btn-primary btn-sm" %>
+      <%= link_to "Edit category", edit_category_path(@category), class: "btn btn-outline btn-sm" %>
+      <%= button_to "Delete category", @category, method: :delete, class: "btn btn-danger btn-sm", form: { onsubmit: "return confirm('Delete this category?')" } %>
+    </div>
+  </section>
+<% end %>
+
+<p class="search-meta"><strong><%= pluralize(@products.size, "product") %></strong> in <%= @category.name %></p>
+
+<% if @products.any? %>
+  <%= render "shared/product_grid", products: @products %>
+<% else %>
+  <%= render layout: "shared/empty_state", locals: { title: "No products in this collection", message: "Check back soon for new arrivals." } do %>
+    <%= link_to "Shop all products", products_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>

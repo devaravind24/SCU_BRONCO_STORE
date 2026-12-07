@@ -1,0 +1,33 @@
+<% content_for :title, "My reviews" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: "Account", title: "My reviews", subtitle: "Every review you have written. Only you can edit or delete them." } do %>
+  <%= link_to "My account", account_path, class: "btn btn-outline" %>
+<% end %>
+
+<% if @reviews.any? %>
+  <ul class="review-list card">
+    <% @reviews.each do |review| %>
+      <li id="<%= dom_id review %>" class="review review-with-product">
+        <%= product_image(review.product, variant: :thumb) %>
+        <div class="review-body">
+          <div class="review-head">
+            <div>
+              <p class="review-author"><%= link_to review.product.name, product_path(review.product, anchor: "reviews") %></p>
+              <p class="review-date"><%= review.created_at.strftime("%B %-d, %Y") %></p>
+            </div>
+            <%= stars(review.rating) %>
+          </div>
+          <p class="review-comment"><%= review.comment %></p>
+          <div class="review-actions">
+            <%= link_to "Edit", edit_product_review_path(review.product, review), class: "btn btn-quiet btn-sm" %>
+            <%= button_to "Delete", product_review_path(review.product, review), method: :delete, class: "btn btn-danger btn-sm", form: { onsubmit: "return confirm('Delete this review?')" } %>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <%= render layout: "shared/empty_state", locals: { title: "No reviews yet", message: "Open a product you bought and share what you think.", icon: :star } do %>
+    <%= link_to "Browse products", products_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>

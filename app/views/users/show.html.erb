@@ -1,0 +1,43 @@
+<% content_for :title, "My account" %>
+
+<%= render layout: "shared/page_header", locals: { eyebrow: (@user.admin? ? "Administrator" : "Member"), title: @user.name, subtitle: @user.email } do %>
+  <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-outline" %>
+<% end %>
+
+<div class="account-grid">
+  <%= link_to orders_path, class: "account-tile" do %>
+    <span class="account-tile-icon"><%= icon(:box, size: 22) %></span>
+    <span class="account-tile-count"><%= @user.orders.count %></span>
+    <span class="account-tile-label"><%= admin? ? "My orders · admin sees all" : "Orders" %></span>
+  <% end %>
+  <%= link_to favorites_path, class: "account-tile" do %>
+    <span class="account-tile-icon"><%= icon(:heart, size: 22) %></span>
+    <span class="account-tile-count"><%= @user.favorites.count %></span>
+    <span class="account-tile-label">Wishlist</span>
+  <% end %>
+  <%= link_to reviews_path, class: "account-tile" do %>
+    <span class="account-tile-icon"><%= icon(:star, size: 22) %></span>
+    <span class="account-tile-count"><%= @user.reviews.count %></span>
+    <span class="account-tile-label">Reviews</span>
+  <% end %>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent orders</h2>
+    <%= link_to orders_path, class: "text-link" do %>See all <%= icon(:arrow, size: 16) %><% end %>
+  </div>
+  <% if @recent_orders.any? %>
+    <ul class="recent-orders">
+      <% @recent_orders.each do |order| %>
+        <li>
+          <%= link_to order_number(order), order, class: "order-title" %>
+          <span class="line-meta"><%= order.created_at.strftime("%b %-d, %Y") %> · <%= pluralize(order.total_items, "item") %> · <%= price(order.total_price) %></span>
+          <%= order_status_badge(order) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted">You have not placed any orders yet.</p>
+  <% end %>
+</section>
