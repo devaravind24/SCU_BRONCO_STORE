@@ -173,21 +173,32 @@ GitHub: https://github.com/devaravind24/SCU_BRONCO_STORE
 
 ## Deployment
 
-The application is deployed on an Amazon EC2 instance running Amazon Linux 2023, with port 3000 open in the instance's security group.
+Live application: http://3.131.46.136:3000
 
-Live application: `http://<public-IP>:3000`
+The application is deployed on an Amazon EC2 `t3.micro` instance running Amazon Linux 2023 in the US East (Ohio) region. The instance security group allows inbound traffic on port 3000 and an Elastic IP address keeps the public address constant.
 
-The deployment uses the following commands on the instance:
+The instance is provisioned at launch with the following user data script. It installs Ruby and the build tools, clones this repository, installs the gems, creates and seeds the database and runs the application as a `systemd` service on port 3000.
 
 ```
-sudo yum update -y
-sudo yum install -y ruby ruby-devel gcc make libyaml-devel unzip
-sudo yum groupinstall -y "Development Tools"
-gem install bundler
-unzip -q SCU_BRONCO_STORE.zip
-cd SCU_BRONCO_STORE
-bundle install
-bin/rails db:migrate
-bin/rails db:seed
-nohup bin/rails s -b 0.0.0.0 > log/server.log 2>&1 &
+#!/bin/bash
+dnf install -y ruby ruby-devel gcc make libyaml-devel git
+gem install bundler --no-document
+sudo -u ec2-user git clone https://github.com/devaravind24/SCU_BRONCO_STORE.git /home/ec2-user/SCU_BRONCO_STORE
+sudo -u ec2-user bash -lc 'cd ~/SCU_BRONCO_STORE && bundle config set --local path vendor/bundle && bundle install && bin/rails db:migrate && bin/rails db:seed'
+cat > /etc/systemd/system/bronco-store.service <<'UNIT'
+[Unit]
+Description=SCU Bronco Store
+After=network.target
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/SCU_BRONCO_STORE
+Environment=HOME=/home/ec2-user
+ExecStartPre=/bin/rm -f tmp/pids/server.pid
+ExecStart=/home/ec2-user/SCU_BRONCO_STORE/bin/rails server -b 0.0.0.0 -p 3000
+Restart=always
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now bronco-store
 ```
